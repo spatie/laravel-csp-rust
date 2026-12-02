@@ -12,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "spatie/laravel-csp-rust"
 CRATE = "spatie-laravel-csp"
 POLICY = {"protected_branches": False, "custom_branch_policies": True}
+TAG_RULESET = {
+    "name": "Release tags: maintainers and admins",
+    "target": "tag",
+    "enforcement": "active",
+    "bypass_actors": [
+        {"actor_id": 2, "actor_type": "RepositoryRole", "bypass_mode": "always"},
+        {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"},
+    ],
+    "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}},
+    "rules": [{"type": "creation"}, {"type": "update"}, {"type": "deletion"}],
+}
 
 
 def api(path, method="GET", body=None, missing_ok=False):
@@ -70,6 +81,37 @@ def setup():
         raise ValueError("Repository feature settings could not be verified.")
     print("Verified Discussions enabled; Projects and Wiki disabled.")
 
+    path = f"repos/{REPOSITORY}/rulesets"
+    rulesets = api(path + "?includes_parents=true&per_page=100")
+    matches = [rule for rule in rulesets if rule["name"] == TAG_RULESET["name"]]
+    if not matches:
+        ruleset = api(path, "POST", TAG_RULESET)
+    elif len(matches) == 1:
+        ruleset = matches[0]
+    else:
+        raise ValueError(
+            "Multiple release tag rulesets exist; ask an administrator to review them."
+        )
+    ruleset = api(path + f"/{ruleset['id']}")
+    if not (
+        all(
+            ruleset.get(key) == TAG_RULESET[key]
+            for key in ("name", "target", "enforcement", "conditions")
+        )
+        and sorted(
+            ruleset.get("bypass_actors", []), key=lambda actor: actor["actor_id"]
+        )
+        == TAG_RULESET["bypass_actors"]
+        and sorted(ruleset.get("rules", []), key=lambda rule: rule["type"])
+        == sorted(TAG_RULESET["rules"], key=lambda rule: rule["type"])
+    ):
+        raise ValueError(
+            "Existing release tag ruleset does not match. It was not overwritten; ask an administrator to review it."
+        )
+    print(
+        "Verified v* tag creation, updates and deletion restricted to maintainers and admins."
+    )
+
     path = f"repos/{REPOSITORY}/environments/release"
     environment = api(path, missing_ok=True)
     if environment is None:
@@ -79,7 +121,7 @@ def setup():
             {
                 "wait_timer": 0,
                 "prevent_self_review": False,
-                "reviewers": [{"type": "User", "id": 483853}],
+                "reviewers": [],
                 "can_admins_bypass": False,
                 "deployment_branch_policy": POLICY,
             },
@@ -95,13 +137,7 @@ def setup():
     if not (
         environment.get("can_admins_bypass") is False
         and environment.get("deployment_branch_policy") == POLICY
-        and any(
-            any(
-                reviewer["type"] == "User" and reviewer["reviewer"]["id"] == 483853
-                for reviewer in rule["reviewers"]
-            )
-            for rule in reviewers
-        )
+        and not reviewers
         and policies.get("total_count") == 1
         and len(policies.get("branch_policies", [])) == 1
         and policies["branch_policies"][0]["name"] == "v*"
@@ -111,7 +147,7 @@ def setup():
             "Existing release protections do not match. They were not overwritten; ask an administrator to review them."
         )
     print(
-        "Verified release environment: reviewer freekmurze, no admin bypass, only v* tags."
+        "Verified release environment: no required reviewers, no admin bypass, only v* tags."
     )
 
 
@@ -129,7 +165,7 @@ def main():
             "Authenticate gh with repository Administration write access (and organization approval if required), then run python3 scripts/setup-github.py again."
         )
         print(
-            "If release already exists, review it manually: reviewer freekmurze (483853), no admin bypass, custom deployment policy with exactly one tag rule v* and no branch rules."
+            "Review existing settings manually: no required reviewers, no admin bypass, exactly one deployment tag rule v*, and an active release tag ruleset restricting creation, updates and deletion to maintainers and admins."
         )
     print("\nRemaining release steps (this script never publishes):")
     print(

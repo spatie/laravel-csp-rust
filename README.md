@@ -79,7 +79,7 @@ Using an AI coding agent? Load Apollo's [rust-best-practices skill](https://gith
 
 ### Release setup
 
-Configuration automatically enables Discussions, disables Projects and Wiki, and creates the `release` environment with reviewer `freekmurze` (483853), administrator bypass disabled, and exactly one custom tag rule, `v*`. Existing environment protections are verified, never overwritten. It requires an authenticated GitHub CLI with Administration write access and organization approval where applicable. No token is stored in this repository.
+Configuration automatically enables Discussions, disables Projects and Wiki, and creates the `release` environment without required reviewers, with administrator bypass disabled and exactly one custom deployment tag rule, `v*`. An active tag ruleset restricts creation, updates and deletion of `v*` tags to maintainers and admins. Existing protections are verified, never overwritten. Setup requires an authenticated GitHub CLI with Administration write access and organization approval where applicable. No token is stored in this repository.
 
 If setup was skipped or refused, authenticate and run `python3 scripts/setup-github.py`. Review conflicts at [environment settings](https://github.com/spatie/laravel-csp-rust/settings/environments); repository features are at [settings](https://github.com/spatie/laravel-csp-rust/settings). The command exits nonzero if setup remains incomplete, leaves the configured files in place, and prints the remaining steps:
 
