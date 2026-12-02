@@ -3,35 +3,58 @@ title: Usage
 weight: 4
 ---
 
-Register the provider and override package defaults in the application's configuration:
+After registering the provider, add the middleware globally to set the headers on every response:
 
 ```rust
-# #[tokio::main]
-# async fn main() {
-use laravel::{Application, config::Env};
-use {{crate_import}}::{Config, Service, service_provider};
+# use laravel::{Application, config::Env};
+use spatie_csp::{AddCspHeaders, service_provider};
 
 let app = Application::configure()
-    .replace_env(Env::default())
+#   .replace_env(Env::default())
     .with_providers(|providers| {
         providers.add(service_provider());
     })
-    .with_config(|config, _| {
-        config.section_mut::<Config>().enabled = false;
+    .with_middleware(|middleware, _| {
+        middleware.append(AddCspHeaders::new());
     })
     .create();
+# assert!(app.config().section::<spatie_csp::Config>().enabled);
+```
 
-assert!(!app.config().section::<Config>().enabled);
-assert!(!app.resolve::<Service>().await.enabled);
+The default `Basic` preset allows images, scripts, styles, connections and form actions from your own site. It blocks objects, and permits inline scripts and styles carrying the request nonce. It also restricts `base-uri`, fonts, frames and media to your own site.
+
+You can add presets and directives in `with_config`. Application configuration runs after package defaults:
+
+```rust
+# use spatie_csp::{Config, Directive, Keyword, presets};
+# let mut config = Config::default();
+config.policy.preset(presets::GoogleFonts);
+config.policy.directives.add(Directive::Script, "www.google.com")?;
+config.report_only.preset(presets::Basic);
+config.report_only.directives.add(Directive::Script, Keyword::StrictDynamic)?;
+# assert!(config.build_policy(None)?.to_string().contains("www.google.com"));
+# Ok::<(), spatie_csp::Error>(())
+```
+
+To use a middleware only on certain routes, append it to those routes instead of the global stack:
+
+```rust
+# use laravel::routing::Router;
+# use spatie_csp::{AddCspHeaders, presets::GoogleFonts};
+# fn routes(route: &mut Router) {
+route.get("/widget", async || "widget")
+    .middleware(AddCspHeaders::using(GoogleFonts));
 # }
 ```
 
-`replace_env(Env::default())` isolates the example from local environment files. A real application can use its normal environment loading.
+`using` replaces the configured policies for that route. It does not append `Basic`, global directives, reporting endpoints or report-only policies. Compose a custom preset when you need several sets of sources together. A response that already has either CSP header keeps it unchanged, so route middleware takes precedence over global middleware.
 
-`service_provider()` returns a native `ServiceProvider` built with `spatie_package_tools::Package`. Package defaults run before application overrides. The `Service` singleton reads the final settings when first resolved. Handlers can request it with `Inject<Service>`, and applications can replace it in `with_services` or use `app.swap` in tests.
+Set `CSP_ENABLED=false` to disable the middleware. It skips debug server errors and debug requests while `public/hot` exists, unless `CSP_ENABLED_WHILE_HOT_RELOADING=true`. Production error responses retain their policy.
 
-`Config` derives `laravel::config::Section`. The provider calls `config.discover(env!("CARGO_CRATE_NAME"), env)` in its config hook, opting this package into native section discovery. Set `{{env_prefix}}_ENABLED=false` in the application's environment to disable the example service. Missing values keep the default `true`; malformed booleans stop startup instead of silently reverting to the default. Application `with_config` callbacks run afterward and can change individual fields as shown above.
+## Service presets
 
-The example has no database driver, migrations, commands, routes or views. Add only the setup your package needs; registration must not run installation tasks.
+The package includes `Basic`, `AdobeFonts`, `Alchemer`, `Algolia`, `Bootstrap`, `BunnyFonts`, `Chargebee`, `Clarity`, `CloudflareCdn`, `CloudflareTurnstile`, `CloudflareWebAnalytics`, `Cookiebot`, `Fathom`, `Featurebase`, `Firebase`, `GoogleAds`, `GoogleAnalytics`, `GoogleFonts`, `GoogleLookerStudio`, `GoogleMaps`, `GoogleRecaptcha`, `GoogleTagManager`, `GoogleTlds`, `Hcaptcha`, `HeapAnalytics`, `Hireroad`, `HotJar`, `HubSpot`, `Intercom`, `JQuery`, `JsDelivr`, `LaravelPulse`, `Maze`, `MetaPixel`, `Plain`, `PlausibleAnalytics`, `Posthog`, `Rollbar`, `Sentry`, `Stripe`, `SurveyMonkey`, `ThereThere`, `TicketTailor`, `Tolt`, `TrackJs`, `Vimeo`, `VisualWebsiteOptimizer` and `Whereby` in `spatie_csp::presets`.
 
-Follow Laravel's [package development guide](https://laravel.com/rust/docs/packages) when adding resources. Embed views and assets so the installed crate works without its source tree. Applications override package views in `resources/views/vendor/<namespace>/` and assets in `public/vendor/<namespace>/`. Migration macros also need a directory watch in `build.rs`. Keep test-only drivers and view engines in dev-dependencies, and confirm embedded resources and nested test helpers appear in `cargo package --list` before publishing.
+Choose only services you actually use. Service presets add sources, not a complete baseline. Some permit `unsafe-inline` or `unsafe-eval` because the service requires it. Review the resulting policy before enabling it. `LaravelPulse` describes the sources required by an existing Pulse installation; it does not install Pulse or Livewire in a Rust application.
+
+Continue with [creating a preset](creating-a-preset.md), [inline scripts and styles](using-inline-scripts-and-styles.md), [meta tags](outputting-a-csp-policy-as-a-meta-tag.md), or [reporting](reporting-csp-errors.md).

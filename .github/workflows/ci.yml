@@ -53,6 +53,15 @@ jobs:
           python configure.py --defaults --no-check --no-github
           cargo generate-lockfile
       - uses: Swatinem/rust-cache@v2
+      - name: Verify generated presets against pinned upstream
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          git clone https://github.com/spatie/laravel-csp "$RUNNER_TEMP/php-csp"
+          git -C "$RUNNER_TEMP/php-csp" checkout b878b5f33160822a39129022f28e274d1d3f0808
+          python3 scripts/port-presets.py "$RUNNER_TEMP/php-csp"
+          cargo fmt --all
+          git diff --exit-code -- src/vocabulary.rs src/presets.rs tests/presets.rs tests/fixtures/presets
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo test --locked --all-targets --all-features

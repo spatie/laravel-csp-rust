@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "{{owner}}/{{repository}}"
-CRATE = "{{crate_name}}"
+REPOSITORY = "spatie/laravel-csp-rust"
+CRATE = "spatie-laravel-csp"
 POLICY = {"protected_branches": False, "custom_branch_policies": True}
 
 
