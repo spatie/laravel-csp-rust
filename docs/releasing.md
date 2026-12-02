@@ -5,7 +5,7 @@ weight: 11
 
 ## Set up each generated crate
 
-The first release is `0.1.0` and requires Freek's explicit approval. Before that approval request, remove the development-only package-tools patch after its Laravel 0.1.4 update has been released, rerun all checks with registry dependencies, and require green CI. Never publish from a checkout that relies on a dependency override.
+The first release is `0.1.0` and requires Freek's explicit approval. Run all checks with registry dependencies and require green CI before publishing. Never publish from a checkout that relies on a dependency override.
 
 The configurator creates `.github/workflows/release.yml` for `spatie-laravel-csp` and runs `scripts/setup-github.py`. The skeleton only contains a `.stub` template and must not be published.
 

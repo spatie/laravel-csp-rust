@@ -5,14 +5,12 @@ weight: 3
 
 This package requires Rust 1.99 or higher and Laravel Rust 0.1.4 or higher within 0.1. Laravel's CSP nonce APIs are required; version 0.1.0 does not provide them.
 
-The first registry release is not yet published. Use the local checkout while developing:
+Install the package from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-csp = { path = "../laravel-csp-rust" }
+spatie-laravel-csp = "0.1"
 ```
-
-The development checkout currently pins the package-tools 0.1.3 update through a Git dependency override. That prerequisite must be released before installing this package from crates.io. Registry publication remains disabled until the first release is approved. Cargo overrides only apply at a workspace root, so a consuming application must temporarily copy this checkout's `[patch.crates-io]` entry into its own manifest when testing locally.
 
 Register the provider and middleware in `src/app.rs`:
 

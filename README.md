@@ -16,14 +16,14 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Rust 1.99+ and Laravel Rust 0.1.4+. The first crates.io release is not yet published. Use a path dependency during development:
+Requires Rust 1.99+ and Laravel Rust 0.1.4+. Install the package from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-csp = { path = "../laravel-csp-rust" }
+spatie-laravel-csp = "0.1"
 ```
 
-The development checkout pins a package-tools update for Laravel's native nonce APIs. That prerequisite must be released before registry installation. Publication is disabled with `publish = false`. See [installation and setup](docs/installation-and-setup.md).
+See [installation and setup](docs/installation-and-setup.md) to register the provider and middleware.
 
 ## Usage
 
