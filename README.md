@@ -4,7 +4,7 @@
 
 By default, scripts on a webpage can send and fetch data to any site they want. Setting Content Security Policy headers lets you control which sources your site is allowed to use. This package provides composable policies, service presets and middleware for Laravel Rust, with native template and Vite nonces.
 
-Read [Mozilla's CSP documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) before choosing a policy. Start with [our documentation](docs/introduction.md) for installation, custom presets, nonces, meta tags and violation reporting.
+Read [Mozilla's CSP documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) before choosing a policy. Start with [our documentation](https://spatie.be/docs/laravel-csp-rust/v1/introduction) for installation, custom presets, nonces, meta tags and violation reporting.
 
 ## Support us
 
