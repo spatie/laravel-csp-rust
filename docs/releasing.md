@@ -1,18 +1,20 @@
 ---
 title: Releasing
-weight: 6
+weight: 11
 ---
 
 ## Set up each generated crate
 
-The configurator creates `.github/workflows/release.yml` for `{{crate_name}}` and runs `scripts/setup-github.py`. The skeleton only contains a `.stub` template and must not be published.
+The first release is `0.1.0` and requires Freek's explicit approval. Before that approval request, remove the development-only package-tools patch after its Laravel 0.1.4 update has been released, rerun all checks with registry dependencies, and require green CI. Never publish from a checkout that relies on a dependency override.
 
-GitHub CLI must be authenticated with Administration write access to `{{owner}}/{{repository}}`, including organization approval when required. The setup command checks that Git `origin` matches this repository, enables Discussions, disables Projects and Wiki, and creates the protected `release` environment. It verifies reviewer `freekmurze` (483853), administrator bypass disabled, and exactly one custom tag rule, `v*`. Existing environment settings are never overwritten, even when they do not match. Configuration exits nonzero on incomplete setup but keeps the generated package, and prints remaining steps and settings links.
+The configurator creates `.github/workflows/release.yml` for `spatie-laravel-csp` and runs `scripts/setup-github.py`. The skeleton only contains a `.stub` template and must not be published.
 
-For offline/CI configuration use `--no-github`. Retry later with `python3 scripts/setup-github.py`. Review existing conflicts at https://github.com/{{owner}}/{{repository}}/settings/environments and features at https://github.com/{{owner}}/{{repository}}/settings. No credential is written into generated files.
+GitHub CLI must be authenticated with Administration write access to `spatie/laravel-csp-rust`, including organization approval when required. The setup command checks that Git `origin` matches this repository, enables Discussions, disables Projects and Wiki, and creates the protected `release` environment. It verifies reviewer `freekmurze` (483853), administrator bypass disabled, and exactly one custom tag rule, `v*`. Existing environment settings are never overwritten, even when they do not match. Configuration exits nonzero on incomplete setup but keeps the generated package, and prints remaining steps and settings links.
+
+For offline/CI configuration use `--no-github`. Retry later with `python3 scripts/setup-github.py`. Review existing conflicts at https://github.com/spatie/laravel-csp-rust/settings/environments and features at https://github.com/spatie/laravel-csp-rust/settings. No credential is written into generated files.
 
 1. If the crate does not exist on crates.io, make an explicitly authorized initial manual publication with a crates.io API token. Trusted publishing cannot create a new crate. The workflow also requires an existing stable registry version.
-2. At https://crates.io/crates/{{crate_name}}/settings, add a GitHub trusted publisher with repository owner `{{owner}}`, repository name `{{repository}}`, workflow filename `release.yml`, and environment `release`. Use the actual generated repository, not the skeleton repository. Every generated crate needs its own trusted publisher. This step is manual because the crate must exist first.
+2. At https://crates.io/crates/spatie-laravel-csp/settings, add a GitHub trusted publisher with repository owner `spatie`, repository name `laravel-csp-rust`, workflow filename `release.yml`, and environment `release`. Use the actual generated repository, not the skeleton repository. Every generated crate needs its own trusted publisher. This step is manual because the crate must exist first.
 3. Confirm GitHub setup succeeded. If access was refused or protections conflict, ask an administrator to review the linked environment settings. Require reviewer `freekmurze`, disable administrator bypass, and use a custom deployment policy allowing only tags matching `v*`, not branches. Self-review may remain allowed. Environment protections are not copied by GitHub's template feature; the setup command creates them.
 4. Require green CI on `main` and review the package contents with `cargo package --list`. Keep Cargo.lock committed. If the manifest has `publish = false`, leave it disabled until publication is explicitly authorized, then remove it before the initial publication.
 
@@ -24,6 +26,6 @@ The job also uses `actions: read` to verify the environment through GitHub's API
 
 After release authorization, update Cargo.toml, Cargo.lock and CHANGELOG.md, run the documented checks, and merge to `main`. Tag that reviewed commit with `v` followed by its exact manifest version, then push the tag and approve the protected environment deployment.
 
-The workflow permits only the next stable patch of the highest stable version returned by crates.io, including yanked versions. For example, after `1.4.8`, only `v1.4.9` is allowed. It rejects major or minor bumps, skipped or repeated patches, prereleases, build metadata, tag/manifest mismatches and commits outside `main` before authentication or publication. Registry lookup failures, missing crates and crates without stable versions also stop the workflow. There is no manual dispatch trigger.
+The workflow permits only the next stable patch of the highest stable version returned by crates.io, including yanked versions. After `0.1.0`, only `v0.1.1` is allowed. It rejects major or minor bumps, skipped or repeated patches, prereleases, build metadata, tag/manifest mismatches and commits outside `main` before authentication or publication. Registry lookup failures, missing crates and crates without stable versions also stop the workflow. There is no manual dispatch trigger.
 
-Major and minor releases need a separately reviewed and authorized release process; this workflow will not publish them.
+Never make minor or major version bumps for this package. Subsequent releases are patch-only.

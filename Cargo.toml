@@ -1,28 +1,36 @@
 [package]
-name = {{crate_name_quoted}}
+name = "spatie-laravel-csp"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-authors = [{{author_quoted}}]
-description = {{description_quoted}}
+authors = ["Freek Van der Herten <freek@spatie.be>"]
+description = "Set Content Security Policy headers in a Laravel Rust app"
 license = "MIT"
-repository = "https://github.com/{{owner}}/{{repository}}"
-documentation = "https://github.com/{{owner}}/{{repository}}/tree/main/docs"
+repository = "https://github.com/spatie/laravel-csp-rust"
+documentation = "https://github.com/spatie/laravel-csp-rust/tree/main/docs"
 readme = "README.md"
-keywords = ["spatie"]
-categories = ["development-tools"]
+keywords = ["spatie", "csp", "security", "nonce"]
+categories = ["web-programming", "web-programming::http-server"]
 publish = false
 include = ["/src/", "/tests/", "!/tests/**/__pycache__/**", "!/tests/**/*.pyc", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/Cargo.lock"]
 
 [lib]
-name = "{{crate_import}}"
+name = "spatie_csp"
 
 [dependencies]
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
-spatie-laravel-package-tools = "0.1.2"
+laravel = { package = "laravel-rust", version = "0.1.4", default-features = false }
+spatie-laravel-package-tools = "0.1.3"
+base64 = "0.22"
+getrandom = "0.3"
+thiserror = "2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+laravel = { package = "laravel-rust", version = "0.1.4", default-features = false, features = ["minijinja"] }
+tempfile = "3"
+
+[patch.crates-io]
+spatie-laravel-package-tools = { git = "https://github.com/spatie/laravel-package-tools-rust", rev = "e5a3a3b4befdc251b0d8f98a7cfdcc19d9950c5b" }
 
 [lints.rust]
 unsafe_code = "forbid"

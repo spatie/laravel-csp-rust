@@ -1,6 +1,6 @@
 ---
 title: Testing
-weight: 5
+weight: 9
 ---
 
 Run these checks from the package directory:
@@ -37,9 +37,9 @@ CI runs stable checks on Linux, macOS and Windows, and the MSRV and audit checks
 
 ## Test application
 
-`tests/provider.rs` follows Laravel's [package testing setup](https://laravel.com/rust/docs/packages#testing-packages). Its `configure()` helper returns an `ApplicationBuilder` using `for_testing(env!("CARGO_MANIFEST_DIR"))`, registers the package provider and adds a host-owned `/host` route that injects `Service`. `create()` builds a fresh application for each `#[laravel::test(app = create)]` test.
+`tests/provider.rs` follows Laravel's [package testing setup](https://laravel.com/rust/docs/packages#testing-packages). Its `configure()` helper returns an `ApplicationBuilder` using `for_testing(env!("CARGO_MANIFEST_DIR"))`, registers the package provider and middleware, and adds host-owned routes. Each test builds a fresh application.
 
-The routed requests verify that the service receives package defaults, environment settings and final application configuration. A malformed environment value must stop startup and identify the setting. Separate cases replace the package binding through `with_services` and swap it with `app.swap` before a request. Configuration assertions alone would miss a service initialized before application overrides ran.
+Requests verify nonce agreement between headers, rendered templates and Vite assets; concurrent request isolation; route overrides; reporting settings; custom policy and nonce implementations; disabled settings; and debug errors. `tests/policy.rs` covers observable serialization, validation, Trusted Types and HTML escaping. `tests/presets.rs` compares every service preset with the original package's snapshots.
 
 For a test with custom settings, use `#[laravel::test]` without an `Application` argument and build from `configure().with_config(...).create()` inside the test. Keep shared application setup in these helpers; do not share a booted application across tests. When tests span multiple files, move the helpers into `tests/common/mod.rs` and pass `common::create` to the macro.
 

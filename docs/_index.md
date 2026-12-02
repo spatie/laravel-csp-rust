@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Set Content Security Policy headers in a Laravel Rust app"
+githubUrl: https://github.com/spatie/laravel-csp-rust
 branch: main
 ---

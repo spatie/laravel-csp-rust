@@ -1,10 +1,11 @@
 # Changelog
 
-All notable changes to `{{crate_name}}` will be documented in this file.
+All notable changes to `spatie-laravel-csp` will be documented in this file.
 
 ## Unreleased
 
-- Follow Laravel's native Section/environment discovery convention while retaining lazy services and application overrides.
-- Include nested test helpers and fixtures in generated crate archives, excluding Python bytecode.
-- Use Package Tools 0.1.2 and document native resource and testing conventions in the existing v1 guides.
-- Initial development.
+- Initial `0.1.0` implementation, pending release approval.
+- Ordered CSP policy builder, typed directives and keywords, and all 48 service presets.
+- Native Laravel request nonces for templates and Vite, with customizable generators.
+- Enforcing and report-only middleware, reporting endpoints, route policies and meta tags.
+- Package-tools provider, typed environment settings and customizable policy builders.
