@@ -11,7 +11,7 @@ documentation = "https://spatie.be/docs/laravel-csp-rust/v1/introduction"
 readme = "README.md"
 keywords = ["spatie", "csp", "security", "nonce"]
 categories = ["web-programming", "web-programming::http-server"]
-publish = false
+publish = true
 include = ["/src/", "/tests/", "!/tests/**/__pycache__/**", "!/tests/**/*.pyc", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/Cargo.lock"]
 
 [lib]
@@ -28,9 +28,6 @@ thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 laravel = { package = "laravel-rust", version = "0.1.4", default-features = false, features = ["minijinja"] }
 tempfile = "3"
-
-[patch.crates-io]
-spatie-laravel-package-tools = { git = "https://github.com/spatie/laravel-package-tools-rust", rev = "e5a3a3b4befdc251b0d8f98a7cfdcc19d9950c5b" }
 
 [lints.rust]
 unsafe_code = "forbid"

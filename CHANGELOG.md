@@ -2,9 +2,9 @@
 
 All notable changes to `spatie-laravel-csp` will be documented in this file.
 
-## Unreleased
+## 0.1.0 - 2026-12-02
 
-- Initial `0.1.0` implementation, pending release approval.
+- Initial release.
 - Ordered CSP policy builder, typed directives and keywords, and all 48 service presets.
 - Native Laravel request nonces for templates and Vite, with customizable generators.
 - Enforcing and report-only middleware, reporting endpoints, route policies and meta tags.
