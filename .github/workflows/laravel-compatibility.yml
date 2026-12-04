@@ -35,15 +35,16 @@ jobs:
           LARAVEL_VERSION: ${{ matrix.laravel }}
           PACKAGE_TOOLS_VERSION: ${{ matrix.package-tools }}
         run: |
+          if [ "$LARAVEL_VERSION" = latest ]; then
+            latest=$(curl -fsS https://index.crates.io/la/ra/laravel-rust | jq -rs '[.[] | select(.yanked == false) | .vers | select(test("^0[.][0-9]+[.][0-9]+$"))] | max_by(split(".") | map(tonumber))')
+            cargo update -p laravel-rust --precise "$latest"
+          else
+            cargo update -p laravel-rust --precise "$LARAVEL_VERSION"
+          fi
           if [ "$PACKAGE_TOOLS_VERSION" = latest ]; then
             cargo update -p spatie-laravel-package-tools
           else
             cargo update -p spatie-laravel-package-tools --precise "$PACKAGE_TOOLS_VERSION"
-          fi
-          if [ "$LARAVEL_VERSION" = latest ]; then
-            cargo update -p laravel-rust
-          else
-            cargo update -p laravel-rust --precise "$LARAVEL_VERSION"
           fi
       - run: cargo test --locked --all-targets --all-features
       - run: cargo test --locked --doc --all-features
