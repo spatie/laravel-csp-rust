@@ -78,7 +78,7 @@ impl PolicyBuilder for PolicyConfig {
 /// Register environment-backed configuration through Laravel package-tools.
 /// Middleware registration remains explicit in the consuming application.
 pub fn service_provider() -> impl ServiceProvider {
-    Package::new("csp").config(|config, env| {
+    Package::<Config>::new("csp").config(|config, env| {
         config.set(Config::from_env(env));
     })
 }

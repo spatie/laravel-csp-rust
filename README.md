@@ -16,7 +16,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Rust 1.99+ and Laravel Rust 0.1.4+. Install the package from crates.io:
+Requires Rust 1.99+, `laravel-rust >=0.3.0, <1.0`, and `spatie-laravel-package-tools >=0.1.10, <1.0`. Install the package from crates.io:
 
 ```toml
 [dependencies]

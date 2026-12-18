@@ -3,7 +3,7 @@ title: Installation and setup
 weight: 3
 ---
 
-This package requires Rust 1.99 or higher and Laravel Rust 0.1.4 or higher within 0.1. Laravel's CSP nonce APIs are required; version 0.1.0 does not provide them.
+This package requires Rust 1.99 or higher, `laravel-rust >=0.3.0, <1.0`, and `spatie-laravel-package-tools >=0.1.10, <1.0`. Laravel Rust 0.1 and 0.2 are no longer supported.
 
 Install the package from crates.io:
 
